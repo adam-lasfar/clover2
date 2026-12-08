@@ -1,11 +1,36 @@
 
-/* =========================================
-   ANIME CLOVER - STORE JAVASCRIPT
-   HTML + CSS + VANILLA JAVASCRIPT
-========================================= */
+/* =====================================
+   ANIME CLOVER - HOODIES STORE
+   ===================================== */
 
+// 1. SETTINGS
 const WHATSAPP_NUMBER = "212771975925";
 
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+let database = null;
+
+if (
+  window.supabase &&
+  !SUPABASE_URL.includes("YOUR_") &&
+  !SUPABASE_KEY.includes("YOUR_")
+) {
+  database = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+// 2. HOODIE IMAGES
+const hoodieImages = [
+  "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=850&q=85",
+  "https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=850&q=85",
+  "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=850&q=85",
+  "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=850&q=85"
+];
+
+// 3. HOODIE COLLECTION
 const products = [
     {id:1, name:"goku ultra hoodie", price:249, category:"anime", tag:"BEST SELLER", image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_llQ8P90skTPJdH9ustfGlenanLSb7kJbqtDAtreq3A&s=10"},
     {id:2, name:"gojo hoodie", price:269, category:"anime", tag:"NEW DROP", image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmCRIZEtLwyXPzEtbbFs08Pgg7RI1akOYOgFqJ21j0iw&s=10"},
@@ -29,144 +54,218 @@ const products = [
     {id:20, name:"baki Hoodie", price:279, category:"anime", tag:"BEST SELLER", image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXbFC11SSBmdyd_HX1MkaQowwQM4scncI3hXnR73BVLg&s=10"}
 ];
 
-/* ---------- ELEMENTS ---------- */
-
-const productGrid = document.getElementById("productGrid");
-const cartCount = document.getElementById("cartCount");
-const drawerCount = document.getElementById("drawerCount");
-const cartItems = document.getElementById("cartItems");
-const cartSubtotal = document.getElementById("cartSubtotal");
-const toast = document.getElementById("toast");
-
-let activeFilter = "all";
+// 4. STATE
+let cart = JSON.parse(localStorage.getItem("cloverCart") || "[]");
+let wishlist = JSON.parse(localStorage.getItem("cloverWishlist") || "[]");
+let currentFilter = "all";
+let currentSearch = "";
 let selectedProduct = null;
-let selectedSize = "M";
-let currentHero = 0;
+let heroIndex = 0;
+let heroTimer = null;
 
-let cart = JSON.parse(localStorage.getItem("animeCloverCart") || "[]");
-let wishlist = JSON.parse(localStorage.getItem("animeCloverWishlist") || "[]");
-
-/* ---------- SAFE STORAGE ---------- */
-
-function saveCart() {
-  localStorage.setItem("animeCloverCart", JSON.stringify(cart));
+// 5. HELPERS
+function saveState() {
+  localStorage.setItem("cloverCart", JSON.stringify(cart));
+  localStorage.setItem("cloverWishlist", JSON.stringify(wishlist));
 }
 
-function saveWishlist() {
-  localStorage.setItem("animeCloverWishlist", JSON.stringify(wishlist));
+function money(value) {
+  return `${value} DH`;
 }
 
-/* ---------- TOAST ---------- */
+function getProduct(id) {
+  return products.find(p => p.id === Number(id));
+}
 
 function showToast(message) {
+  const toast = document.getElementById("toast");
   toast.textContent = message;
   toast.classList.add("show");
 
   clearTimeout(showToast.timer);
-
   showToast.timer = setTimeout(() => {
     toast.classList.remove("show");
-  }, 2600);
+  }, 2500);
 }
 
-/* ---------- INTRO ---------- */
+// 6. HERO SLIDER - CHANGES EVERY 2 SECONDS
+function updateHero() {
+  const product = products[heroIndex];
 
-window.addEventListener("load", () => {
+  const image = document.getElementById("heroImage");
+  image.classList.add("changing");
+
   setTimeout(() => {
-    document.getElementById("intro").classList.add("hide");
-  }, 1700);
+    image.src = product.image;
+    image.alt = product.name;
+    image.onload = () => image.classList.remove("changing");
+    image.onerror = () => image.classList.remove("changing");
+
+    document.getElementById("heroNumber").textContent =
+      `${String(heroIndex + 1).padStart(2, "0")} / 20`;
+
+    document.getElementById("heroName").textContent =
+      product.name.toUpperCase();
+
+    document.getElementById("heroPrice").textContent =
+      money(product.price);
+
+    document.querySelectorAll(".hero-dot").forEach((dot, index) => {
+      dot.classList.toggle("active", index === heroIndex);
+    });
+  }, 250);
+}
+
+function nextHero() {
+  heroIndex = (heroIndex + 1) % products.length;
+  updateHero();
+}
+
+function previousHero() {
+  heroIndex = (heroIndex - 1 + products.length) % products.length;
+  updateHero();
+}
+
+function startHeroSlider() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(nextHero, 2000);
+}
+
+function makeHeroDots() {
+  const container = document.getElementById("heroDots");
+
+  container.innerHTML = products.map((product, index) => `
+    <button class="hero-dot ${index === 0 ? "active" : ""}"
+      data-hero="${index}"
+      aria-label="Show hoodie ${index + 1}">
+    </button>
+  `).join("");
+}
+
+document.getElementById("heroNext").addEventListener("click", () => {
+  nextHero();
+  startHeroSlider();
 });
 
-/* ---------- PRODUCT DISPLAY ---------- */
+document.getElementById("heroPrev").addEventListener("click", () => {
+  previousHero();
+  startHeroSlider();
+});
+
+document.getElementById("heroDots").addEventListener("click", event => {
+  const dot = event.target.closest("[data-hero]");
+  if (!dot) return;
+
+  heroIndex = Number(dot.dataset.hero);
+  updateHero();
+  startHeroSlider();
+});
+
+// 7. DISPLAY HOODIES
+const productsGrid = document.getElementById("productsGrid");
 
 function renderProducts() {
-  let list = [...products];
+  let filtered = products.filter(product => {
+    const categoryMatch =
+      currentFilter === "all" ||
+      product.category === currentFilter;
 
-  if (activeFilter !== "all") {
-    list = list.filter(product => product.category === activeFilter);
-  }
+    const searchMatch =
+      product.name.toLowerCase().includes(currentSearch) ||
+      product.description.toLowerCase().includes(currentSearch);
 
-  const searchTerm = document.getElementById("searchInput").value
-    .trim().toLowerCase();
-
-  if (searchTerm) {
-    list = list.filter(product =>
-      product.name.toLowerCase().includes(searchTerm) ||
-      product.character.toLowerCase().includes(searchTerm)
-    );
-  }
+    return categoryMatch && searchMatch;
+  });
 
   const sort = document.getElementById("sortSelect").value;
 
   if (sort === "low") {
-    list.sort((a, b) => a.price - b.price);
-  } else if (sort === "high") {
-    list.sort((a, b) => b.price - a.price);
+    filtered.sort((a, b) => a.price - b.price);
   }
 
-  if (!list.length) {
-    productGrid.innerHTML = `<p class="no-results">No hoodies found. Try another search.</p>`;
+  if (sort === "high") {
+    filtered.sort((a, b) => b.price - a.price);
+  }
+
+  document.getElementById("productTotal").textContent =
+    `${filtered.length} HOODIES`;
+
+  if (!filtered.length) {
+    productsGrid.innerHTML =
+      '<p class="empty-message">No hoodies found.</p>';
     return;
   }
 
-  productGrid.innerHTML = list.map((product, index) => `
-    <article class="product-card" style="animation-delay:${index * 45}ms">
-      <div class="product-image">
+  productsGrid.innerHTML = filtered.map(product => `
+    <article class="product-card">
+      <div class="product-image" data-view="${product.id}">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
-        <span class="product-badge">${product.badge}</span>
-        <button class="wish-btn ${wishlist.includes(product.id) ? "liked" : ""}"
-          onclick="toggleWishlist(${product.id})" aria-label="Add to wishlist">
+        <span class="product-badge">ANIME DROP</span>
+
+        <button class="wish-btn ${wishlist.includes(product.id) ? "selected" : ""}"
+          data-wish="${product.id}" aria-label="Add to wishlist">
           ${wishlist.includes(product.id) ? "♥" : "♡"}
         </button>
       </div>
 
       <div class="product-info">
-        <p class="product-category">${product.character} COLLECTION</p>
+        <span class="product-category">ANIME HOODIE</span>
         <h3>${product.name}</h3>
-        <div class="product-bottom">
-          <div class="product-price">${product.price} DH <small>/ hoodie</small></div>
-          <button class="buy-btn" onclick="openProductModal(${product.id})">
-            BUY NOW ↗
-          </button>
+        <p class="product-description">${product.description}</p>
+
+        <div class="product-price">
+          <strong>${money(product.price)}</strong>
         </div>
+
+        <button class="add-cart" data-view="${product.id}">
+          CHOOSE SIZE & ADD +
+        </button>
       </div>
     </article>
   `).join("");
 }
 
-/* ---------- FILTERS ---------- */
-
+// 8. FILTERS
 document.querySelectorAll(".filter-btn").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(btn =>
-      btn.classList.remove("active")
-    );
+    document.querySelectorAll(".filter-btn")
+      .forEach(btn => btn.classList.remove("active"));
 
     button.classList.add("active");
-    activeFilter = button.dataset.filter;
+    currentFilter = button.dataset.filter;
     renderProducts();
   });
 });
 
-document.getElementById("sortSelect").addEventListener("change", renderProducts);
-document.getElementById("searchInput").addEventListener("input", renderProducts);
+document.getElementById("sortSelect").addEventListener(
+  "change",
+  renderProducts
+);
 
-/* ---------- SEARCH ---------- */
-
+// 9. SEARCH
 document.getElementById("searchToggle").addEventListener("click", () => {
-  document.getElementById("searchBar").classList.toggle("show");
+  document.getElementById("searchPanel").classList.toggle("show");
   document.getElementById("searchInput").focus();
 });
 
-document.getElementById("searchClose").addEventListener("click", () => {
-  document.getElementById("searchBar").classList.remove("show");
-  document.getElementById("searchInput").value = "";
+document.getElementById("searchInput").addEventListener("input", event => {
+  currentSearch = event.target.value.trim().toLowerCase();
   renderProducts();
 });
 
-/* ---------- WISHLIST ---------- */
+// 10. WISHLIST
+const wishCount = document.getElementById("wishCount");
+
+function updateWishlist() {
+  wishCount.textContent = wishlist.length;
+  saveState();
+  renderProducts();
+  renderWishlist();
+}
 
 function toggleWishlist(id) {
+  id = Number(id);
+
   if (wishlist.includes(id)) {
     wishlist = wishlist.filter(item => item !== id);
     showToast("Removed from wishlist");
@@ -175,152 +274,20 @@ function toggleWishlist(id) {
     showToast("Added to wishlist ♥");
   }
 
-  saveWishlist();
-  renderProducts();
+  updateWishlist();
 }
 
-document.getElementById("wishlistToggle").addEventListener("click", () => {
-  const wishedProducts = products.filter(product =>
-    wishlist.includes(product.id)
-  );
+function renderWishlist() {
+  const container = document.getElementById("wishlistItems");
 
-  if (!wishedProducts.length) {
-    showToast("Your wishlist is empty");
+  if (!wishlist.length) {
+    container.innerHTML =
+      '<p class="empty-message">Your wishlist is empty.</p>';
     return;
   }
 
-  activeFilter = "all";
-  document.querySelectorAll(".filter-btn").forEach(btn =>
-    btn.classList.toggle("active", btn.dataset.filter === "all")
-  );
-
-  productGrid.innerHTML = wishedProducts.map(product => `
-    <article class="product-card">
-      <div class="product-image">
-        <img src="${product.image}" alt="${product.name}">
-        <span class="product-badge">WISHLIST</span>
-      </div>
-      <div class="product-info">
-        <p class="product-category">${product.character} COLLECTION</p>
-        <h3>${product.name}</h3>
-        <div class="product-bottom">
-          <div class="product-price">${product.price} DH</div>
-          <button class="buy-btn" onclick="openProductModal(${product.id})">BUY NOW ↗</button>
-        </div>
-      </div>
-    </article>
-  `).join("");
-
-  document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
-});
-
-/* ---------- PRODUCT MODAL ---------- */
-
-function openProductModal(id) {
-  selectedProduct = products.find(product => product.id === id);
-
-  if (!selectedProduct) return;
-
-  selectedSize = "M";
-
-  document.getElementById("modalImage").src = selectedProduct.image;
-  document.getElementById("modalName").textContent = selectedProduct.name;
-  document.getElementById("modalDescription").textContent =
-    `Premium ${selectedProduct.character} inspired anime hoodie. Choose your size and add it to your bag.`;
-  document.getElementById("modalPrice").textContent =
-    `${selectedProduct.price} DH`;
-
-  document.querySelectorAll("#sizeOptions button").forEach(button => {
-    button.classList.toggle("selected", button.dataset.size === "M");
-  });
-
-  document.getElementById("productModal").classList.add("show");
-  document.body.classList.add("modal-open");
-}
-
-function closeProductModal() {
-  document.getElementById("productModal").classList.remove("show");
-  document.body.classList.remove("modal-open");
-}
-
-document.getElementById("productModalClose").addEventListener("click", closeProductModal);
-
-document.getElementById("productModal").addEventListener("click", event => {
-  if (event.target.id === "productModal") closeProductModal();
-});
-
-document.querySelectorAll("#sizeOptions button").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedSize = button.dataset.size;
-
-    document.querySelectorAll("#sizeOptions button").forEach(item =>
-      item.classList.remove("selected")
-    );
-
-    button.classList.add("selected");
-  });
-});
-
-/* ---------- ADD TO CART ---------- */
-
-document.getElementById("addSelected").addEventListener("click", () => {
-  if (!selectedProduct) return;
-
-  const existingItem = cart.find(item =>
-    item.id === selectedProduct.id && item.size === selectedSize
-  );
-
-  if (existingItem) {
-    existingItem.quantity++;
-  } else {
-    cart.push({
-      id: selectedProduct.id,
-      size: selectedSize,
-      quantity: 1
-    });
-  }
-
-  saveCart();
-  renderCart();
-  closeProductModal();
-  openCart();
-  showToast("Hoodie added to your bag!");
-});
-
-/* ---------- CART ---------- */
-
-function getCartTotal() {
-  return cart.reduce((total, item) => {
-    const product = products.find(p => p.id === item.id);
-    return total + (product ? product.price * item.quantity : 0);
-  }, 0);
-}
-
-function getCartQuantity() {
-  return cart.reduce((total, item) => total + item.quantity, 0);
-}
-
-function renderCart() {
-  const quantity = getCartQuantity();
-  const total = getCartTotal();
-
-  cartCount.textContent = quantity;
-  drawerCount.textContent = quantity;
-  cartSubtotal.textContent = `${total} DH`;
-  document.getElementById("checkoutTotal").textContent = `${total} DH`;
-
-  if (!cart.length) {
-    cartItems.innerHTML = `
-      <div class="empty-cart">
-        <h3>YOUR BAG IS EMPTY</h3>
-        <p style="margin-top:12px">Discover your favorite anime hoodie.</p>
-      </div>
-    `;
-    return;
-  }
-
-  cartItems.innerHTML = cart.map((item, index) => {
-    const product = products.find(p => p.id === item.id);
+  container.innerHTML = wishlist.map(id => {
+    const product = getProduct(id);
     if (!product) return "";
 
     return `
@@ -328,90 +295,189 @@ function renderCart() {
         <img src="${product.image}" alt="${product.name}">
         <div>
           <h4>${product.name}</h4>
-          <p>${product.price} DH</p>
-          <small>Size: ${item.size}</small>
-
-          <div class="cart-controls">
-            <button onclick="changeQty(${index}, -1)">−</button>
-            <span>${item.quantity}</span>
-            <button onclick="changeQty(${index}, 1)">+</button>
-            <button class="remove-item" onclick="removeCartItem(${index})">REMOVE</button>
-          </div>
+          <p>${money(product.price)}</p>
+          <button class="remove-item" data-remove-wish="${id}">REMOVE</button>
         </div>
       </div>
     `;
   }).join("");
 }
 
-function changeQty(index, amount) {
-  if (!cart[index]) return;
+// 11. PRODUCT DETAILS
+function openProduct(id) {
+  selectedProduct = getProduct(id);
+  if (!selectedProduct) return;
 
-  cart[index].quantity += amount;
+  document.getElementById("modalContent").innerHTML = `
+    <div class="modal-product">
+      <img src="${selectedProduct.image}" alt="${selectedProduct.name}">
 
-  if (cart[index].quantity <= 0) {
-    cart.splice(index, 1);
+      <div>
+        <span class="eyebrow">ANIME CLOVER COLLECTION</span>
+        <h2>${selectedProduct.name}</h2>
+        <p>${selectedProduct.description}</p>
+        <p>Premium-inspired anime streetwear for everyday style.</p>
+
+        <div class="modal-price">${money(selectedProduct.price)}</div>
+
+        <label for="sizeSelect">Choose your size</label>
+        <select id="sizeSelect" class="size-select">
+          <option value="S">S</option>
+          <option value="M" selected>M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+
+        <button class="btn btn-primary full-btn" id="modalAddCart">
+          ADD TO CART ↗
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("productModal").classList.add("show");
+  document.getElementById("overlay").classList.add("show");
+  document.body.classList.add("panel-open");
+}
+
+// 12. CART
+let cartCount = document.getElementById("cartCount");
+
+function addToCart(productId, size) {
+  const product = getProduct(productId);
+  if (!product) return;
+
+  const existing = cart.find(item =>
+    item.id === product.id && item.size === size
+  );
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({
+      id: product.id,
+      size,
+      quantity: 1
+    });
   }
 
-  saveCart();
+  updateCart();
+  showToast("Hoodie added to your cart!");
+}
+
+function updateCart() {
+  cartCount.textContent = cart.reduce(
+    (total, item) => total + item.quantity, 0
+  );
+
+  saveState();
   renderCart();
 }
 
-function removeCartItem(index) {
-  cart.splice(index, 1);
-  saveCart();
-  renderCart();
-  showToast("Item removed from bag");
-}
+function renderCart() {
+  const container = document.getElementById("cartItems");
 
-/* ---------- CART DRAWER ---------- */
-
-function openCart() {
-  document.getElementById("cartDrawer").classList.add("open");
-  document.getElementById("drawerOverlay").classList.add("show");
-}
-
-function closeCart() {
-  document.getElementById("cartDrawer").classList.remove("open");
-  document.getElementById("drawerOverlay").classList.remove("show");
-}
-
-document.getElementById("cartOpen").addEventListener("click", openCart);
-document.getElementById("cartClose").addEventListener("click", closeCart);
-document.getElementById("drawerOverlay").addEventListener("click", closeCart);
-document.getElementById("continueShopping").addEventListener("click", closeCart);
-
-/* ---------- CHECKOUT ---------- */
-
-document.getElementById("checkoutOpen").addEventListener("click", () => {
   if (!cart.length) {
-    showToast("Your bag is empty!");
+    container.innerHTML =
+      '<p class="empty-message">Your cart is empty.</p>';
+
+    document.getElementById("cartTotal").textContent = "0 DH";
     return;
   }
 
-  closeCart();
-  document.getElementById("checkoutModal").classList.add("show");
-  document.body.classList.add("modal-open");
-  document.getElementById("checkoutTotal").textContent = `${getCartTotal()} DH`;
-});
+  container.innerHTML = cart.map((item, index) => {
+    const product = getProduct(item.id);
+    if (!product) return "";
 
-function closeCheckout() {
-  document.getElementById("checkoutModal").classList.remove("show");
-  document.body.classList.remove("modal-open");
+    return `
+      <div class="cart-item">
+        <img src="${product.image}" alt="${product.name}">
+
+        <div>
+          <h4>${product.name}</h4>
+          <p>${money(product.price)}</p>
+          <small>Size: ${item.size}</small>
+
+          <div class="quantity-controls">
+            <button data-quantity="${index}" data-change="-1">−</button>
+            <span>${item.quantity}</span>
+            <button data-quantity="${index}" data-change="1">+</button>
+          </div>
+        </div>
+
+        <button class="remove-item" data-remove-cart="${index}">✕</button>
+      </div>
+    `;
+  }).join("");
+
+  const total = cart.reduce((sum, item) => {
+    const product = getProduct(item.id);
+    return sum + (product ? product.price * item.quantity : 0);
+  }, 0);
+
+  document.getElementById("cartTotal").textContent = money(total);
 }
 
-document.getElementById("checkoutClose").addEventListener("click", closeCheckout);
+// 13. PANELS
+const cartPanel = document.getElementById("cartPanel");
+const wishlistPanel = document.getElementById("wishlistPanel");
+const overlay = document.getElementById("overlay");
+const productModal = document.getElementById("productModal");
+const checkoutModal = document.getElementById("checkoutModal");
 
-document.getElementById("checkoutModal").addEventListener("click", event => {
-  if (event.target.id === "checkoutModal") closeCheckout();
+function openPanel(panel) {
+  closePanels();
+  panel.classList.add("open");
+  overlay.classList.add("show");
+  document.body.classList.add("panel-open");
+}
+
+function closePanels() {
+  cartPanel.classList.remove("open");
+  wishlistPanel.classList.remove("open");
+  productModal.classList.remove("show");
+  checkoutModal.classList.remove("show");
+  overlay.classList.remove("show");
+  document.body.classList.remove("panel-open");
+}
+
+document.getElementById("cartToggle").addEventListener("click", () => {
+  openPanel(cartPanel);
 });
 
-/* ---------- SEND ORDER TO WHATSAPP ---------- */
+document.getElementById("wishlistToggle").addEventListener("click", () => {
+  renderWishlist();
+  openPanel(wishlistPanel);
+});
+
+overlay.addEventListener("click", closePanels);
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", closePanels);
+});
+
+document.getElementById("modalClose").addEventListener("click", closePanels);
+document.getElementById("checkoutClose").addEventListener("click", closePanels);
+
+// 14. CHECKOUT AND WHATSAPP
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  if (!cart.length) {
+    showToast("Your cart is empty!");
+    return;
+  }
+
+  closePanels();
+  checkoutModal.classList.add("show");
+  overlay.classList.add("show");
+  document.body.classList.add("panel-open");
+});
 
 document.getElementById("checkoutForm").addEventListener("submit", event => {
   event.preventDefault();
 
   if (!cart.length) {
-    showToast("Your bag is empty!");
+    showToast("Your cart is empty!");
     return;
   }
 
@@ -421,192 +487,271 @@ document.getElementById("checkoutForm").addEventListener("submit", event => {
   const address = document.getElementById("customerAddress").value.trim();
   const payment = document.getElementById("paymentMethod").value;
 
-  if (!name || !phone || !city || !address) {
-    showToast("Please complete all information");
-    return;
-  }
+  const total = cart.reduce((sum, item) => {
+    const product = getProduct(item.id);
+    return sum + (product ? product.price * item.quantity : 0);
+  }, 0);
 
-  let message = `*NEW ORDER - ANIME CLOVER*%0A%0A`;
-  message += `*CUSTOMER DETAILS*%0A`;
-  message += `Name: ${encodeURIComponent(name)}%0A`;
-  message += `Phone: ${encodeURIComponent(phone)}%0A`;
-  message += `City: ${encodeURIComponent(city)}%0A`;
-  message += `Address: ${encodeURIComponent(address)}%0A`;
-  message += `Payment: ${encodeURIComponent(payment)}%0A%0A`;
+  const lines = [
+    "🍀 *NEW ORDER - ANIME CLOVER*",
+    "",
+    `👤 Name: ${name}`,
+    `📞 Phone: ${phone}`,
+    `📍 City: ${city}`,
+    `🏠 Address: ${address}`,
+    `💳 Payment: ${payment}`,
+    "",
+    "🛍️ *HOODIES:*"
+  ];
 
-  message += `*ORDER ITEMS*%0A`;
-
-  cart.forEach((item, index) => {
-    const product = products.find(p => p.id === item.id);
+  cart.forEach(item => {
+    const product = getProduct(item.id);
     if (!product) return;
 
-    message += `${index + 1}. ${encodeURIComponent(product.name)}%0A`;
-    message += `Size: ${encodeURIComponent(item.size)}%0A`;
-    message += `Quantity: ${item.quantity}%0A`;
-    message += `Price: ${product.price * item.quantity} DH%0A%0A`;
+    lines.push(
+      `- ${product.name} | Size: ${item.size} | Qty: ${item.quantity} | ${product.price * item.quantity} DH`
+    );
   });
 
-  message += `*TOTAL: ${getCartTotal()} DH*%0A`;
-  message += `Thank you for choosing ANIME CLOVER!`;
+  lines.push("");
+  lines.push(`💰 *TOTAL: ${total} DH*`);
 
-  const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+  const whatsappURL =
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 
   window.open(whatsappURL, "_blank");
 
-  closeCheckout();
-  showToast("Your WhatsApp order is ready!");
-
   cart = [];
-  saveCart();
-  renderCart();
-
+  updateCart();
   document.getElementById("checkoutForm").reset();
+  closePanels();
+  showToast("Your WhatsApp order is ready!");
 });
 
-/* ---------- HERO SLIDER: EVERY 3 SECONDS ---------- */
+// 15. DATABASE COMMENTS
+const reviewForm = document.getElementById("reviewForm");
+const reviewsList = document.getElementById("reviewsList");
+const reviewStatus = document.getElementById("reviewStatus");
+const reviewSubmit = document.getElementById("reviewSubmit");
 
-function changeHero() {
-  currentHero = (currentHero + 1) % products.length;
-
-  const product = products[currentHero];
-  const image = document.getElementById("heroImage");
-
-  image.classList.add("changing");
-
-  setTimeout(() => {
-    image.src = product.image;
-    document.getElementById("heroProductName").textContent = product.name;
-    document.getElementById("heroProductPrice").textContent = `${product.price} DH`;
-    document.querySelector(".hero-number").textContent =
-      `${String(currentHero + 1).padStart(2, "0")} / 20`;
-
-    image.classList.remove("changing");
-  }, 350);
-}
-
-setInterval(changeHero, 3000);
-
-/* ---------- LIGHTNING EFFECT ---------- */
-
-function triggerLightning() {
-  const bolts = document.querySelectorAll(".lightning");
-  const randomBolt = bolts[Math.floor(Math.random() * bolts.length)];
-
-  randomBolt.classList.remove("flash");
-  void randomBolt.offsetWidth;
-  randomBolt.classList.add("flash");
-}
-
-setInterval(triggerLightning, 2600);
-
-/* ---------- MOBILE MENU ---------- */
-
-document.getElementById("menuToggle").addEventListener("click", () => {
-  document.getElementById("navLinks").classList.toggle("open");
-});
-
-document.querySelectorAll(".nav-links a").forEach(link => {
-  link.addEventListener("click", () => {
-    document.getElementById("navLinks").classList.remove("open");
-  });
-});
-
-/* ---------- CUSTOMER REVIEWS ---------- */
-
-let reviews = JSON.parse(localStorage.getItem("animeCloverReviews") || "[]");
-
-function renderReviews() {
-  const reviewList = document.getElementById("reviewList");
+function displayReviews(reviews) {
+  document.getElementById("reviewCount").textContent =
+    `${reviews.length} REVIEWS`;
 
   if (!reviews.length) {
-    reviewList.innerHTML = `
-      <div class="review-card">
-        <h4>BE THE FIRST TO REVIEW</h4>
-        <p>Your opinion matters. Share your experience with the community.</p>
-      </div>
-    `;
+    reviewsList.innerHTML =
+      '<p class="empty-message">No reviews yet. Be the first!</p>';
     return;
   }
 
-  reviewList.innerHTML = reviews.slice().reverse().map(review => `
-    <article class="review-card">
-      <h4>${escapeHTML(review.name)}</h4>
-      <div class="review-stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</div>
-      <p>${escapeHTML(review.text)}</p>
-      <div class="review-date">${review.date}</div>
-    </article>
-  `).join("");
+  reviewsList.replaceChildren();
+
+  reviews.forEach(review => {
+    const article = document.createElement("article");
+    article.className = "review-item";
+
+    const top = document.createElement("div");
+    top.className = "review-item-top";
+
+    const identity = document.createElement("div");
+
+    const name = document.createElement("h4");
+    name.textContent = review.name;
+
+    const stars = document.createElement("div");
+    stars.className = "review-stars";
+    stars.textContent =
+      "★".repeat(review.rating) +
+      "☆".repeat(5 - review.rating);
+
+    identity.append(name, stars);
+
+    const date = document.createElement("small");
+    date.textContent = new Date(review.created_at).toLocaleDateString();
+
+    top.append(identity, date);
+
+    const comment = document.createElement("p");
+    comment.textContent = review.comment;
+
+    article.append(top, comment);
+    reviewsList.appendChild(article);
+  });
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+async function loadReviews() {
+  if (!database) {
+    reviewsList.innerHTML =
+      '<p class="empty-message">Connect your Supabase project to display shared comments.</p>';
+    document.getElementById("reviewCount").textContent =
+      "DATABASE NOT CONNECTED";
+    return;
+  }
+
+  const { data, error } = await database
+    .from("reviews")
+    .select("id, name, rating, comment, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    reviewsList.innerHTML =
+      '<p class="empty-message">Could not load reviews. Check database settings.</p>';
+    return;
+  }
+
+  displayReviews(data || []);
 }
 
-document.getElementById("reviewForm").addEventListener("submit", event => {
+reviewForm.addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (!database) {
+    reviewStatus.textContent =
+      "Database not connected. Add your Supabase URL and key first.";
+    return;
+  }
 
   const name = document.getElementById("reviewName").value.trim();
   const rating = Number(document.getElementById("reviewRating").value);
-  const text = document.getElementById("reviewText").value.trim();
+  const comment = document.getElementById("reviewComment").value.trim();
 
-  if (!name || !text) return;
+  if (name.length < 2 || name.length > 50) {
+    reviewStatus.textContent = "Name must contain 2 to 50 characters.";
+    return;
+  }
 
-  reviews.push({
-    name,
-    rating,
-    text,
-    date: new Date().toLocaleDateString()
-  });
+  if (comment.length < 2 || comment.length > 1000) {
+    reviewStatus.textContent = "Comment must contain 2 to 1000 characters.";
+    return;
+  }
 
-  localStorage.setItem("animeCloverReviews", JSON.stringify(reviews));
+  reviewSubmit.disabled = true;
+  reviewSubmit.textContent = "PUBLISHING...";
+  reviewStatus.textContent = "";
 
-  document.getElementById("reviewForm").reset();
-  renderReviews();
-  showToast("Thank you for your review!");
+  const { error } = await database
+    .from("reviews")
+    .insert([{ name, rating, comment }]);
+
+  if (error) {
+    console.error(error);
+    reviewStatus.textContent =
+      "Could not publish your comment. Check database permissions.";
+  } else {
+    reviewStatus.textContent = "Your comment has been published!";
+    reviewForm.reset();
+    await loadReviews();
+  }
+
+  reviewSubmit.disabled = false;
+  reviewSubmit.textContent = "PUBLISH COMMENT ↗";
 });
 
-/* ---------- SCROLL REVEAL ANIMATION ---------- */
+// 16. REAL-TIME COMMENTS
+function subscribeToReviews() {
+  if (!database) return;
 
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      revealObserver.unobserve(entry.target);
+  database
+    .channel("public-reviews")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "reviews"
+      },
+      () => loadReviews()
+    )
+    .subscribe();
+}
+
+// 17. PRODUCT AND CART CLICK EVENTS
+document.addEventListener("click", event => {
+  const view = event.target.closest("[data-view]");
+
+  if (view) {
+    openProduct(view.dataset.view);
+    return;
+  }
+
+  const wish = event.target.closest("[data-wish]");
+
+  if (wish) {
+    event.stopPropagation();
+    toggleWishlist(wish.dataset.wish);
+    return;
+  }
+
+  const removeWish = event.target.closest("[data-remove-wish]");
+
+  if (removeWish) {
+    toggleWishlist(removeWish.dataset.removeWish);
+    return;
+  }
+
+  const removeCart = event.target.closest("[data-remove-cart]");
+
+  if (removeCart) {
+    cart.splice(Number(removeCart.dataset.removeCart), 1);
+    updateCart();
+    return;
+  }
+
+  const quantityButton = event.target.closest("[data-quantity]");
+
+  if (quantityButton) {
+    const index = Number(quantityButton.dataset.quantity);
+    const change = Number(quantityButton.dataset.change);
+
+    if (!cart[index]) return;
+
+    cart[index].quantity += change;
+
+    if (cart[index].quantity <= 0) {
+      cart.splice(index, 1);
     }
-  });
-}, { threshold: 0.12 });
 
-document.querySelectorAll(
-  ".section-heading, .collection-banner, .about-section, .review-layout, .newsletter"
-).forEach(element => {
-  element.classList.add("reveal");
-  revealObserver.observe(element);
+    updateCart();
+    return;
+  }
+
+  if (event.target.id === "modalAddCart") {
+    if (!selectedProduct) return;
+
+    const size = document.getElementById("sizeSelect").value;
+
+    addToCart(selectedProduct.id, size);
+    closePanels();
+  }
 });
 
-/* ---------- WEB ANIMATIONS API ---------- */
+// 18. MOBILE MENU
+document.getElementById("menuToggle").addEventListener("click", () => {
+  document.getElementById("navLinks").classList.toggle("show");
+});
 
-document.querySelectorAll(".btn, .cart-button").forEach(button => {
-  button.addEventListener("mouseenter", () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    button.animate(
-      [
-        { transform: "translateY(0)" },
-        { transform: "translateY(-3px)" }
-      ],
-      { duration: 180, fill: "forwards", easing: "ease-out" }
-    );
+document.querySelectorAll("#navLinks a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("navLinks").classList.remove("show");
   });
 });
 
-/* ---------- INITIALIZE STORE ---------- */
+// 19. INTRO
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("intro").classList.add("hide");
+  }, 1400);
+});
+
+// 20. START WEBSITE
+makeHeroDots();
+updateHero();
+startHeroSlider();
 
 renderProducts();
-renderCart();
-renderReviews();
+updateCart();
+updateWishlist();
+
+loadReviews();
+subscribeToReviews();

@@ -4,259 +4,265 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080a10">
-  <title>ANIME CLOVER | Premium Anime Streetwear</title>
+  <title>ANIME CLOVER | Premium Anime Hoodies</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="intro" id="intro">
-    <div class="intro-logo">ANIME <span>CLOVER</span></div>
+    <h1>🍀 ANIME CLOVER</h1>
     <div class="intro-line"></div>
-    <p>ENTER THE ANIME WORLD</p>
+    <p>PREMIUM ANIME STREETWEAR</p>
   </div>
 
   <div class="lightning lightning-one"></div>
   <div class="lightning lightning-two"></div>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
 
   <header class="navbar">
-    <a href="#" class="logo">ANIME<span> CLOVER</span><b>✦</b></a>
+    <a href="#home" class="logo">ANIME <span>CLOVER</span> 🍀</a>
 
-    <nav class="nav-links" id="navLinks">
+    <nav id="navLinks">
       <a href="#home">Home</a>
-      <a href="#shop">Shop</a>
-      <a href="#collections">Collections</a>
+      <a href="#shop">Hoodies</a>
       <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button>
-      <button class="icon-btn" id="wishlistToggle" aria-label="Wishlist">♡</button>
-      <button class="cart-button" id="cartOpen">
-        BAG🛒 <span id="cartCount">0</span>
-      </button>
+      <button id="searchToggle" aria-label="Search">⌕</button>
+      <button id="wishlistToggle" aria-label="Wishlist">♡ <span id="wishCount">0</span></button>
+      <button id="cartToggle" aria-label="Cart">🛒 <span id="cartCount">0</span></button>
       <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
     </div>
   </header>
 
-  <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" placeholder="Search your favorite hoodie...">
-    <button id="searchClose">✕</button>
+  <div class="search-panel" id="searchPanel">
+    <input id="searchInput" type="search" placeholder="Search your favorite hoodie...">
   </div>
 
   <main>
     <section class="hero" id="home">
       <div class="hero-bg"></div>
+
       <div class="hero-content">
-        <p class="eyebrow"><span></span> PREMIUM ANIME STREETWEAR</p>
+        <span class="eyebrow">NEW ANIME COLLECTION</span>
         <h1>WEAR YOUR<br><span>ANIME.</span></h1>
-        <p class="hero-description">
-          Your favorite anime worlds. Reimagined as premium streetwear.
-          Discover exclusive hoodie drops made for true fans.
-        </p>
+        <p>Discover premium anime hoodies inspired by legendary characters. Choose your power. Show your identity.</p>
+
         <div class="hero-buttons">
           <a href="#shop" class="btn btn-primary">SHOP THE DROP ↗</a>
-          <a href="#collections" class="btn btn-outline">EXPLORE COLLECTION</a>
+          <a href="#about" class="btn btn-outline">OUR STORY</a>
         </div>
-        <div class="hero-stats">
-          <div><strong>20+</strong><small>EXCLUSIVE HOODIES</small></div>
-          <div><strong>100%</strong><small>ANIME ENERGY</small></div>
-          <div><strong>24/7</strong><small>ONLINE ORDERS</small></div>
-        </div>
+
+        <div class="hero-note">PREMIUM HOODIES · LIMITED DROPS · MOROCCO</div>
       </div>
 
-      <div class="hero-visual">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
+      <div class="hero-art">
+        <div class="hero-circle"></div>
+
         <div class="hero-image-wrap">
-          <img id="heroImage" src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85" alt="Premium hoodie">
+          <img id="heroImage"
+            src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85"
+            alt="Anime streetwear hoodie">
         </div>
+
         <div class="hero-tag">
-          <span>FEATURED DROP</span>
-          <strong id="heroProductName">SHADOW EDITION</strong>
-          <b id="heroProductPrice">279 DH</b>
+          <span id="heroNumber">01 / 20</span>
+          <strong id="heroName">ANIME HOODIE</strong>
+          <b id="heroPrice">279 DH</b>
         </div>
-        <div class="hero-number">01 / 20</div>
+
+        <div class="hero-arrows">
+          <button id="heroPrev" aria-label="Previous hoodie">←</button>
+          <button id="heroNext" aria-label="Next hoodie">→</button>
+        </div>
+
+        <div class="hero-dots" id="heroDots"></div>
       </div>
-      <div class="hero-scroll">SCROLL TO EXPLORE ↓</div>
+
+      <div class="hero-scroll">SCROLL TO DISCOVER ↓</div>
     </section>
 
-    <section class="ticker">
-      <div class="ticker-track">
-        <span>ANIME CULTURE</span><i>✦</i><span>PREMIUM STREETWEAR</span><i>✦</i>
-        <span>LIMITED DROPS</span><i>✦</i><span>WEAR YOUR ANIME</span><i>✦</i>
-        <span>ANIME CULTURE</span><i>✦</i><span>PREMIUM STREETWEAR</span><i>✦</i>
-      </div>
+    <section class="benefits">
+      <div>⚡ PREMIUM QUALITY</div>
+      <div>🚚 DELIVERY THROUGHOUT MOROCCO</div>
+      <div>🍀 ANIME STREETWEAR</div>
+      <div>🔥 LIMITED COLLECTIONS</div>
     </section>
 
-    <section class="shop-section section-padding" id="shop">
+    <section class="section" id="about">
       <div class="section-heading">
         <div>
-          <p class="eyebrow"><span></span> THE COLLECTION</p>
-          <h2>SHOP THE <span>DROP.</span></h2>
+          <span class="eyebrow">MORE THAN A HOODIE</span>
+          <h2>YOUR ANIME. YOUR IDENTITY.</h2>
         </div>
-        <p class="section-note">Find your next favorite hoodie.<br>Choose your character. Own your style.</p>
+        <p>Streetwear inspired by the anime universe.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-image">
+          <img src=https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsJP56W_uq-Ff5TpuDHcz6zrZScT9ZHwmxuqQ00Chu7ODfOh6yXLQPhLRT&s=10 alt="Premium hoodie fashion">
+        </div>
+        <div class="about-content">
+          <span class="eyebrow">WELCOME TO ANIME CLOVER</span>
+          <h2>NOT JUST<br><span>FASHION.</span><br>IT'S A STATEMENT.</h2>
+          <p>ANIME CLOVER brings anime culture into everyday streetwear. Discover hoodie styles inspired by your favorite anime characters and build your own look.</p>
+          <a href="#shop" class="btn btn-primary">EXPLORE HOODIES ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shop-section" id="shop">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">THE LATEST DROPS</span>
+          <h2>ANIME HOODIE COLLECTION</h2>
+        </div>
+        <span class="product-total" id="productTotal">20 HOODIES</span>
       </div>
 
       <div class="shop-toolbar">
-        <div class="filters" id="filters">
+        <div class="filters">
           <button class="filter-btn active" data-filter="all">ALL HOODIES</button>
           <button class="filter-btn" data-filter="dark">DARK EDITION</button>
-          <button class="filter-btn" data-filter="power">POWER EDITION</button>
           <button class="filter-btn" data-filter="classic">CLASSIC</button>
+          <button class="filter-btn" data-filter="special">SPECIAL DROP</button>
         </div>
-        <select id="sortSelect" aria-label="Sort products">
-          <option value="default">Sort: Featured</option>
+
+        <select id="sortSelect" aria-label="Sort hoodies">
+          <option value="default">Featured</option>
           <option value="low">Price: Low to High</option>
           <option value="high">Price: High to Low</option>
         </select>
       </div>
 
-      <div class="product-grid" id="productGrid"></div>
+      <div class="products-grid" id="productsGrid"></div>
     </section>
 
-    <section class="collection-banner" id="collections">
-      <div class="banner-content">
-        <p class="eyebrow"><span></span> BUILT FOR THE FANS</p>
-        <h2>YOUR WORLD.<br><span>YOUR POWER.</span></h2>
-        <p>More than a hoodie. It's your anime identity.</p>
-        <a href="#shop" class="btn btn-primary">DISCOVER THE COLLECTION ↗</a>
-      </div>
-      <div class="banner-glow"></div>
-    </section>
-
-    <section class="about-section section-padding" id="about">
-      <div class="about-symbol">✦</div>
+    <section class="promo">
       <div>
-        <p class="eyebrow"><span></span> ABOUT ANIME CLOVER</p>
-        <h2>NOT JUST CLOTHING.<br><span>IT'S AN ATTITUDE.</span></h2>
-        <p class="about-text">
-          ANIME CLOVER brings anime inspiration into everyday streetwear.
-          Discover bold designs, dark aesthetics and pieces made to express
-          the characters and worlds you love.
-        </p>
+        <span class="eyebrow">LIMITED ANIME DROPS</span>
+        <h2>DON'T FOLLOW<br>THE CROWD.</h2>
+        <p>Choose your character. Wear your power.</p>
+        <a href="#shop" class="btn btn-primary">SHOP NOW ↗</a>
       </div>
+      <div class="promo-symbol">🍀</div>
     </section>
 
-    <section class="reviews-section section-padding" id="reviews">
+    <section class="section reviews-section" id="reviews">
       <div class="section-heading">
         <div>
-          <p class="eyebrow"><span></span> COMMUNITY</p>
-          <h2>FAN <span>REVIEWS.</span></h2>
+          <span class="eyebrow">REAL CUSTOMER EXPERIENCES</span>
+          <h2>COMMUNITY REVIEWS</h2>
         </div>
-        <p class="section-note">Share your experience<br>with the ANIME CLOVER community.</p>
+        <span class="product-total">YOUR VOICE MATTERS</span>
       </div>
 
-      <div class="review-layout">
-        <div class="review-form">
-          <h3>WRITE A REVIEW</h3>
-          <form id="reviewForm">
-            <input type="text" id="reviewName" placeholder="Your name" required maxlength="40">
-            <select id="reviewRating" required>
-              <option value="5">★★★★★ - Excellent</option>
-              <option value="4">★★★★☆ - Very good</option>
-              <option value="3">★★★☆☆ - Good</option>
-              <option value="2">★★☆☆☆ - Fair</option>
-              <option value="1">★☆☆☆☆ - Poor</option>
-            </select>
-            <textarea id="reviewText" placeholder="Write your experience..." required maxlength="400"></textarea>
-            <button class="btn btn-primary" type="submit">PUBLISH REVIEW ↗</button>
-          </form>
+      <div class="reviews-layout">
+        <form id="reviewForm" class="review-form">
+          <h3>SHARE YOUR EXPERIENCE</h3>
+
+          <label for="reviewName">Your name</label>
+          <input id="reviewName" type="text" maxlength="50" placeholder="Enter your name" required>
+
+          <label for="reviewRating">Your rating</label>
+          <select id="reviewRating" required>
+            <option value="5">★★★★★ - Excellent</option>
+            <option value="4">★★★★ - Very good</option>
+            <option value="3">★★★ - Good</option>
+            <option value="2">★★ - Average</option>
+            <option value="1">★ - Poor</option>
+          </select>
+
+          <label for="reviewComment">Your comment</label>
+          <textarea id="reviewComment" maxlength="1000" placeholder="Tell us what you think..." required></textarea>
+
+          <button class="btn btn-primary" id="reviewSubmit" type="submit">PUBLISH COMMENT ↗</button>
+          <p id="reviewStatus" class="status-message" aria-live="polite"></p>
+        </form>
+
+        <div class="reviews-list-area">
+          <div class="reviews-list-heading">
+            <h3>WHAT CUSTOMERS SAY</h3>
+            <span id="reviewCount">0 REVIEWS</span>
+          </div>
+          <div id="reviewsList">
+            <p class="empty-message">Loading reviews...</p>
+          </div>
         </div>
-        <div class="review-list" id="reviewList"></div>
       </div>
-      <p class="small-note">Reviews are saved in this browser only. They are not automatically shared with other visitors.</p>
     </section>
 
     <section class="newsletter">
-      <p class="eyebrow">JOIN THE CLOVER COMMUNITY</p>
-      <h2>NEVER MISS A <span>DROP.</span></h2>
-      <p>Follow our socials for new designs and exclusive updates.</p>
-      <a class="btn btn-outline" href="https://wa.me/212771975925" target="_blank" rel="noopener">CONTACT US ON WHATSAPP ↗</a>
+      <span class="eyebrow">JOIN THE CLOVER COMMUNITY</span>
+      <h2>STAY IN THE GAME.</h2>
+      <p>Contact us for orders, questions and new drops.</p>
+      <a class="btn btn-primary" href="https://wa.me/212771975925" target="_blank" rel="noopener">CONTACT US ON WHATSAPP ↗</a>
     </section>
   </main>
 
-  <footer class="footer">
-    <a href="#" class="logo">ANIME<span> CLOVER</span><b>✦</b></a>
-    <p>© 2026 ANIME CLOVER. ALL RIGHTS RESERVED.</p>
-    <a href="https://wa.me/212771975925" target="_blank" rel="noopener">WHATSAPP ↗</a>
+  <footer>
+    <a href="#home" class="logo">ANIME <span>CLOVER</span> 🍀</a>
+    <p>Premium anime hoodies. Made for your identity.</p>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#shop">Hoodies</a>
+      <a href="#reviews">Reviews</a>
+      <a href="https://wa.me/212771975925" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <small>© 2026 ANIME CLOVER. All rights reserved.</small>
   </footer>
 
-  <!-- Product details and size selection -->
-  <div class="modal-backdrop" id="productModal">
-    <div class="product-modal">
-      <button class="modal-close" id="productModalClose">✕</button>
-      <div class="modal-image"><img id="modalImage" src="" alt="Selected hoodie"></div>
-      <div class="modal-info">
-        <p class="eyebrow">ANIME CLOVER EXCLUSIVE</p>
-        <h2 id="modalName">HOODIE NAME</h2>
-        <p id="modalDescription">Premium anime hoodie.</p>
-        <div class="modal-price" id="modalPrice">279 DH</div>
-        <h4>SELECT YOUR SIZE</h4>
-        <div class="sizes" id="sizeOptions">
-          <button data-size="S">S</button>
-          <button data-size="M" class="selected">M</button>
-          <button data-size="L">L</button>
-          <button data-size="XL">XL</button>
-          <button data-size="XXL">XXL</button>
-        </div>
-        <button class="btn btn-primary add-selected" id="addSelected">ADD TO BAG ↗</button>
-        <p class="modal-hint">Choose your size before adding this item to your bag.</p>
-      </div>
-    </div>
-  </div>
+  <div class="overlay" id="overlay"></div>
 
-  <!-- Shopping cart -->
-  <div class="drawer-overlay" id="drawerOverlay"></div>
-  <aside class="cart-drawer" id="cartDrawer">
-    <div class="drawer-header">
-      <h2>YOUR BAG <span id="drawerCount">0</span></h2>
-      <button id="cartClose" class="modal-close">✕</button>
+  <aside class="side-panel" id="cartPanel">
+    <div class="panel-heading">
+      <h2>YOUR CART</h2>
+      <button class="close-panel" data-close>✕</button>
     </div>
-    <div class="cart-items" id="cartItems"></div>
-    <div class="cart-footer">
-      <div class="subtotal"><span>SUBTOTAL</span><strong id="cartSubtotal">0 DH</strong></div>
-      <p>Delivery fees will be confirmed with your order.</p>
-      <button class="btn btn-primary checkout-open" id="checkoutOpen">CONTINUE TO CHECKOUT ↗</button>
-      <button class="continue-shopping" id="continueShopping">CONTINUE SHOPPING</button>
+    <div id="cartItems"></div>
+    <div class="cart-bottom">
+      <div class="cart-total">TOTAL <strong id="cartTotal">0 DH</strong></div>
+      <button class="btn btn-primary full-btn" id="checkoutBtn">ORDER ON WHATSAPP ↗</button>
     </div>
   </aside>
 
-  <!-- Checkout -->
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="checkout-modal">
-      <button class="modal-close" id="checkoutClose">✕</button>
-      <p class="eyebrow">ALMOST YOURS</p>
-      <h2>COMPLETE YOUR <span>ORDER.</span></h2>
-      <form id="checkoutForm">
-        <label>Full name</label>
-        <input id="customerName" type="text" placeholder="Your full name" required>
-        <label>Phone number</label>
-        <input id="customerPhone" type="tel" placeholder="06XXXXXXXX" required>
-        <label>City</label>
-        <input id="customerCity" type="text" placeholder="Your city" required>
-        <label>Full delivery address</label>
-        <textarea id="customerAddress" placeholder="Street, building, neighborhood..." required></textarea>
-        <label>Payment method</label>
-        <select id="paymentMethod" required>
-          <option value="Cash on delivery">Cash on delivery</option>
-          <option value="Bank transfer - confirm details on WhatsApp">Bank transfer (confirm details on WhatsApp)</option>
-        </select>
-        <div class="checkout-total"><span>ORDER TOTAL</span><strong id="checkoutTotal">0 DH</strong></div>
-        <button class="btn btn-primary" type="submit">SEND ORDER TO WHATSAPP ↗</button>
-      </form>
-      <p class="small-note">Your order details will be sent to our WhatsApp. Payment is arranged directly with the store.</p>
+  <aside class="side-panel" id="wishlistPanel">
+    <div class="panel-heading">
+      <h2>YOUR WISHLIST</h2>
+      <button class="close-panel" data-close>✕</button>
     </div>
+    <div id="wishlistItems"></div>
+  </aside>
+
+  <div class="modal" id="productModal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+
+  <div class="modal checkout-modal" id="checkoutModal">
+    <button class="modal-close" id="checkoutClose">✕</button>
+    <h2>COMPLETE YOUR ORDER</h2>
+    <p>Fill in your delivery information.</p>
+    <form id="checkoutForm">
+      <input id="customerName" type="text" placeholder="Full name" required>
+      <input id="customerPhone" type="tel" placeholder="Phone number" required>
+      <input id="customerCity" type="text" placeholder="City" required>
+      <textarea id="customerAddress" placeholder="Full delivery address" required></textarea>
+      <select id="paymentMethod">
+        <option value="Cash on delivery">Cash on delivery</option>
+        <option value="Bank transfer">Bank transfer</option>
+      </select>
+      <button class="btn btn-primary full-btn" type="submit">SEND ORDER TO WHATSAPP ↗</button>
+    </form>
   </div>
 
   <div class="toast" id="toast"></div>
-  <a class="whatsapp-float" href="https://wa.me/212771975925" target="_blank" rel="noopener" aria-label="WhatsApp">☏</a>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
